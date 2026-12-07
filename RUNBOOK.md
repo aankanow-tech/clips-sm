@@ -102,3 +102,6 @@ Rules:
 - Every queue entry gets a "streamer" field.
 - Re-check https://www.clipster.com/discover?type=clipping now and then (render with Playwright and click the cards) for new streamer-clipping campaigns that fit a gaming/streamer page. Never use gambling, betting or crypto-casino campaigns.
 - When you add a campaign, write it into campaigns.json and tell the owner its name so they can join.
+
+## YouTube daily limit
+Buffer allows only 3 YouTube posts per day (account time, Europe/Helsinki). If create_post for YouTube fails with "Limit reached", schedule it (mode customScheduled) for the first free day at 00:20 Helsinki time. If tomorrow is already full, skip YouTube for that clip. Never delete a clip's mp4 while a scheduled Buffer post still needs it: check list_posts for status "scheduled" before deleting.
