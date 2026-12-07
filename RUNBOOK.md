@@ -64,3 +64,10 @@ Every 6 hours a scheduled run follows this file.
 - Titles are simple, real and accurate. Tell viewers what happens, in a funny way, and end with dead/cry emojis (💀😭). Don't overdo it.
   Example: "He took the exit… straight into the void 💀😭"
 - The caption is one short funny line, then hashtags.
+
+## Length & dead air (owner's instructions)
+- Shorter is better: min 6 s, max 30 s.
+- After rendering (streamclip + joins), and BEFORE the watermark and progress bar, run
+  `python3 tools/tighten.py raw/X.mp4 tight/X.mp4`. It cuts every stretch where nobody is talking down to a short beat.
+- If the payoff is a silent visual (a kill, a crash, a fall), protect it with `--keep start:end`.
+- Then add the watermark and the progress bar to the tightened file.
