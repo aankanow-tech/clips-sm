@@ -18,7 +18,7 @@ Every 6 hours a scheduled run follows this file.
    - add the yellow progress bar
    - commit the mp4 to `clips/<date>/`
 5. **Queue the clips:** one clip per 6 h slot, posted to TikTok, Instagram (Reel) and YouTube (Short) through Buffer, with `schedulingType: automatic`.
-   - TikTok and Instagram captions start with `#ad`. YouTube gets no #ad.
+   - No #ad in any caption.
    - Video URL comes from the clip file in this repo (needs a public URL).
 6. If nothing new and the queue is empty, do nothing. Never post filler.
 
@@ -38,9 +38,10 @@ Every 6 hours a scheduled run follows this file.
   1. Delete any clip already posted in an earlier run: remove it from `queue/` and from `state/posted.json`'s pending-delete list, then push.
   2. Post the first entry to TikTok, Instagram (Reel) and YouTube (Short) with Buffer `shareNow`. Video URL: `https://raw.githubusercontent.com/aankanow-tech/clips-sm/pipeline/queue/<file>`.
   3. Captions:
-     - TikTok: `#ad <caption> <tags>`
-     - Instagram: `#ad <caption> <tags>`
-     - YouTube: ALWAYS a Short (type "short"), never a regular video. Title = `<title> #shorts`; text includes #shorts; no #ad. Clips must be vertical 1080x1920 and ≤60 s.
+     - Never use #ad anywhere (owner's instruction).
+     - TikTok: `<caption> <tags>`
+     - Instagram: `<title> <caption> <tags>`
+     - YouTube: ALWAYS a Short (type "short"), never a regular video. Title = `<title> #shorts`; text includes #shorts. Clips must be vertical 1080x1920 and ≤60 s.
   4. Move the entry from queue.json to the pending-delete list.
 - When the queue is empty, make the next 6 best clips from ohnePixel's newest finished stream (see above). Do this only if that stream isn't already in `state/processed.json`.
 - Buffer channel ids:
