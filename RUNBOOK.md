@@ -58,3 +58,9 @@ Every 6 hours a scheduled run follows this file.
   - Skip anything already in state/used.json (by moment/title) and any stream in vods_fully_mined.
   - Same rules apply: ohnePixel only, ≤30 s, payoff included, vertical 1080x1920, watermark + progress bar, no #ad, all content rules.
 - After making clips, add their titles to state/used.json.
+
+## Caption & title style (owner's instructions)
+- Never tag/mention the streamer (no @ohnepixel or any @handle). Only the caption plus hashtags.
+- Titles are simple, real and accurate. Tell viewers what happens, in a funny way, and end with dead/cry emojis (💀😭). Don't overdo it.
+  Example: "He took the exit… straight into the void 💀😭"
+- The caption is one short funny line, then hashtags.
