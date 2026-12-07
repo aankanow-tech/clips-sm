@@ -71,3 +71,20 @@ Every 6 hours a scheduled run follows this file.
   `python3 tools/tighten.py raw/X.mp4 tight/X.mp4`. It cuts every stretch where nobody is talking down to a short beat.
 - If the payoff is a silent visual (a kill, a crash, a fall), protect it with `--keep start:end`.
 - Then add the watermark and the progress bar to the tightened file.
+
+## Picking clips that get views (owner's instructions)
+Use common sense. Only queue clips people watch to the end, like, comment on and share. Score every candidate 1–10 on each point below, and queue it only if every score is 7 or higher:
+1. **Hook (first 1–2 s):** something funny or wild is already happening, or a strong line lands right away. Never open on slow setup, menus or loading screens.
+2. **Payoff:** a clear punchline, fail, win, rage or shock moment near the end. End right after it, so the clip loops and people rewatch.
+3. **No context needed:** a random scroller with no idea who ohnePixel is still gets it from sound + picture. No inside jokes or "you had to be there" moments.
+4. **Emotion / shareability:** big laugh, absurd quote, rage, shock, or a wholesome win. Ask: would someone send this to a friend, or comment on it?
+5. **Proof it's good:** prefer moments with big chat peaks and high viewer-clip views. Top-viewed moments come first.
+
+Always reject:
+- talking with no punchline
+- "kind of funny" filler
+- long explanations
+- tournament broadcast footage
+- anything you'd skip yourself
+
+If a stream has fewer than 6 moments scoring 7+, take fewer from it and fill the rest from older top moments. Never queue a weak clip just to fill a slot.
