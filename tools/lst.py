@@ -4,7 +4,7 @@ H=float(sys.argv[1]); chs=sys.argv[2:]
 ents=[]
 def flat(ch):
     with yt_dlp.YoutubeDL({'quiet':True,'extract_flat':True,'playlistend':80,'ignoreerrors':True}) as y:
-        return [(ch,e['url']) for e in (y.extract_info(f'https://www.twitch.tv/{ch}/clips?filter=clips&range=24hr',download=False) or {}).get('entries') or [] if e]
+        return [(ch,e['url']) for e in (y.extract_info(f'https://www.twitch.tv/{ch}/clips?filter=clips&range='+('24hr' if H<=24 else '7d' if H<=168 else '30d')+'',download=False) or {}).get('entries') or [] if e]
 with ThreadPoolExecutor(8) as ex: [ents.extend(x) for x in ex.map(flat,chs)]
 def full(a):
     ch,u=a

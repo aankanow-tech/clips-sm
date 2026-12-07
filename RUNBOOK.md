@@ -48,3 +48,13 @@ Every 6 hours a scheduled run follows this file.
   - TikTok: 6b16aeab5ead0a865d4476bf
   - YouTube: 6b16ac9b5ead0a865d4441ff
   - Instagram: 6b16a7035ead0a865d44119c
+
+## Keeping the queue full (owner's standing instructions)
+- Work on your own; don't ask the owner for permission or confirmation.
+- **Priority 1: new ohnePixel stream.** On every run, check for a newly finished VOD not in state/processed.json. If there is one, cut its 6 best moments and put them at the FRONT of queue/queue.json, ahead of any backfill clips.
+- **Priority 2: backfill.** If the queue has fewer than 3 clips left and there is no new stream, fill it back up to 6 with ohnePixel's most-viewed funny/stupid/entertaining moments from earlier streams:
+  - Find them via his Twitch top clips over the last 7 days, then 30 days: `python3 tools/lst.py 720 ohnepixel`. Also use chat peaks of older VODs.
+  - Always cut the moment yourself from his VOD (vodseg.py, 1080p60). Never download and reupload someone else's clip or edit; that breaks the campaign rules.
+  - Skip anything already in state/used.json (by moment/title) and any stream in vods_fully_mined.
+  - Same rules apply: ohnePixel only, ≤30 s, payoff included, vertical 1080x1920, watermark + progress bar, no #ad, all content rules.
+- After making clips, add their titles to state/used.json.
