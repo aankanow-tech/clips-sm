@@ -1,7 +1,8 @@
 import urllib.request,re,datetime,collections,sys
 ch,S,D=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])
 txt=''
-for d in ['2026/12/6']:
+import datetime as _dt
+for d in sorted({_dt.datetime.fromtimestamp(x,_dt.timezone.utc).strftime('%Y/%-m/%-d') for x in (S,S+D)}):
     try: txt+=urllib.request.urlopen(f'https://logs.zonian.dev/channel/{ch}/{d}',timeout=90).read().decode('utf8','ignore')
     except Exception as e: print(d,e)
 R=re.compile(r'\b(LUL|LULW|OMEGALUL|PepeLaugh|pepeLaugh|KEKW|KEK|ICANT|LMAO+|LMFAO|LOL|xdd|xddd|EleGiggle|pepeLaughing|LOLW|HAHA+|W+|Pog|OMG|CLIP|INSANE|HOLY|WTF|NAHH+)\b|😂|🤣|💀',re.I)
