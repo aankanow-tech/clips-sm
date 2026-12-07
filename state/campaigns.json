@@ -1,0 +1,20 @@
+{
+ "note": "Fallback campaigns, used when ohnePixel has nothing new. The owner joins them afterwards. Order = priority.",
+ "campaigns": [
+  {"name": "OhnePixel [CLIPPING]", "site": "clipster.com (and Whop Content Rewards)", "streamer": "ohnepixel", "twitch": "ohnepixel",
+   "watermark": "assets/watermark.png", "voice": "voices/ohnepixel.npy", "tags": "#ohnepixel #cs2 #twitch #streamer #funny #fyp",
+   "rules": "Original self-edited clips focused on ohnePixel; @OHNEPIXEL watermark; no reuploads; no non-ohnePixel content; min 6 s"},
+  {"name": "Furi [CLIPPING]", "site": "clipster.com/discover?type=clipping (openedCampaignId=1f36a574-d921-4b31-bcba-2f0767d44040)", "rate": "$200 per 1M views",
+   "streamer": "furi", "twitch": "furi", "watermark": "assets/watermark-furi.png", "voice": "voices/furi.npy",
+   "tags": "#furi #cs2 #counterstrike #faceit #twitch #streamer #funny #fyp",
+   "rules": "Original self-edited clips focused on Furi; @FURI watermark on every video; post from a gaming account; no reuploads or downloads of others' clips; no non-Furi content; skip sponsor/skins-site promos and gambling"}
+ ],
+ "not_suitable": {
+  "Lord Kebun": "GTA streams, but no Twitch VODs found; Malay-language content",
+  "luvluxlol": "YouTube/TikTok lifestyle source, not a gaming streamer",
+  "PSP1G": "requires a fully PSP1G-branded page",
+  "ZETA": "looksmaxxing YouTube content",
+  "The Hebrew Hammer / Sonic / Herald / Nitrocore / Clipster": "provided footage or brand/movie edits, not streamer clips",
+  "JackpotCity / Betworld / RugsFun / Duel / Freecash": "gambling or paid offers"
+ }
+}

@@ -88,3 +88,17 @@ Always reject:
 - anything you'd skip yourself
 
 If a stream has fewer than 6 moments scoring 7+, take fewer from it and fill the rest from older top moments. Never queue a weak clip just to fill a slot.
+
+## When ohnePixel has nothing: campaign fallback (owner's instructions)
+Priority when the queue needs clips:
+1. A new finished ohnePixel stream.
+2. A new finished stream of a fallback campaign streamer in `state/campaigns.json` (currently Furi, twitch.tv/furi).
+3. ohnePixel's older most-viewed moments.
+4. The campaign streamers' older most-viewed moments.
+
+Rules:
+- For each campaign use its own watermark, voice profile and tags from campaigns.json, and follow its rules.
+- Same quality, length and dead-air rules as for ohnePixel.
+- Every queue entry gets a "streamer" field.
+- Re-check https://www.clipster.com/discover?type=clipping now and then (render with Playwright and click the cards) for new streamer-clipping campaigns that fit a gaming/streamer page. Never use gambling, betting or crypto-casino campaigns.
+- When you add a campaign, write it into campaigns.json and tell the owner its name so they can join.
