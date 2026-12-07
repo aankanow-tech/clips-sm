@@ -31,3 +31,19 @@ Every 6 hours a scheduled run follows this file.
   - real police incidents or crimes, politics
   - ads and sponsor reads
 - Titles must be accurate. Include the payoff; never cut before the big moment. No mediocre clips.
+
+## Posting queue (every 4 h)
+- `queue/queue.json` lists the waiting clips in order; mp4s live in `queue/`.
+- Each 4 h run:
+  1. Delete any clip already posted in an earlier run: remove it from `queue/` and from `state/posted.json`'s pending-delete list, then push.
+  2. Post the first entry to TikTok, Instagram (Reel) and YouTube (Short) with Buffer `shareNow`. Video URL: `https://raw.githubusercontent.com/aankanow-tech/clips-sm/pipeline/queue/<file>`.
+  3. Captions:
+     - TikTok: `#ad <caption> <tags>`
+     - Instagram: `#ad <caption> <tags>`
+     - YouTube: title = `<title>`, no #ad.
+  4. Move the entry from queue.json to the pending-delete list.
+- When the queue is empty, make the next 6 best clips from ohnePixel's newest finished stream (see above). Do this only if that stream isn't already in `state/processed.json`.
+- Buffer channel ids:
+  - TikTok: 6b16aeab5ead0a865d4476bf
+  - YouTube: 6b16ac9b5ead0a865d4441ff
+  - Instagram: 6b16a7035ead0a865d44119c
