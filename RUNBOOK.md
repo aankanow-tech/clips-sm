@@ -40,7 +40,7 @@ Every 6 hours a scheduled run follows this file.
   3. Captions:
      - TikTok: `#ad <caption> <tags>`
      - Instagram: `#ad <caption> <tags>`
-     - YouTube: title = `<title>`, no #ad.
+     - YouTube: ALWAYS a Short (type "short"), never a regular video. Title = `<title> #shorts`; text includes #shorts; no #ad. Clips must be vertical 1080x1920 and ≤60 s.
   4. Move the entry from queue.json to the pending-delete list.
 - When the queue is empty, make the next 6 best clips from ohnePixel's newest finished stream (see above). Do this only if that stream isn't already in `state/processed.json`.
 - Buffer channel ids:
