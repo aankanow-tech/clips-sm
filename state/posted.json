@@ -1,17 +1,1 @@
-{
-  "pendingDelete": [
-    "4-ai-kill-you.mp4",
-    "7-storm-2nd.mp4",
-    "9-clutch-win.mp4"
-  ],
-  "ytScheduled": {
-    "4-ai-kill-you.mp4": {
-      "post": "6b1713885a5ef561f988d4eb",
-      "dueAt": "2026-12-08T13:20:00Z"
-    },
-    "7-storm-2nd.mp4": {
-      "post": "6b174e11b97aa26dc90b9688",
-      "dueAt": "2026-12-08T16:40:00Z"
-    }
-  }
-}
+{"pendingDelete": [], "ytScheduled": {}}
