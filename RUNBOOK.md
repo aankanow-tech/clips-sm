@@ -15,7 +15,8 @@ Every 6 hours a scheduled run follows this file.
    - **30 s max**, ending after the payoff
 4. **Finish** each clip:
    - add the watermark: `tools/scripts/add_logo.py assets/watermark.png ... --width 300`
-   - add the yellow progress bar
+   - add the yellow progress bar. drawbox with t does NOT animate; use a sliding overlay:
+     `ffmpeg -i in.mp4 -f lavfi -i color=c=0xFFD400:s=1080x16:r=60 -filter_complex "[0:v][1:v]overlay=x='-W+W*t/DUR':y=H-16:shortest=1[v]" -map [v] -map 0:a -c:v libx264 -crf 20 -c:a copy out.mp4`
    - commit the mp4 to `clips/<date>/`
 5. **Queue the clips:** one clip per 6 h slot, posted to TikTok, Instagram (Reel) and YouTube (Short) through Buffer, with `schedulingType: automatic`.
    - No #ad in any caption.
