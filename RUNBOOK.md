@@ -104,4 +104,9 @@ Rules:
 - When you add a campaign, write it into campaigns.json and tell the owner its name so they can join.
 
 ## YouTube daily limit
-Buffer allows only 3 YouTube posts per day (account time, Europe/Helsinki). If create_post for YouTube fails with "Limit reached", schedule it (mode customScheduled) for the first free day at 00:20 Helsinki time. If tomorrow is already full, skip YouTube for that clip. Never delete a clip's mp4 while a scheduled Buffer post still needs it: check list_posts for status "scheduled" before deleting.
+Buffer allows only 3 YouTube posts per ROLLING 24 hours (not per calendar day). A post sent or due inside that window counts even if it fails with "daily posting limit".
+With a clip every 4h (6/day), YouTube can carry about every other clip. Each run:
+- List YouTube posts (sent + scheduled). The next free slot is 24h + 5 min after the 3rd-most-recent sent/scheduled YouTube post, or now if fewer than 3 in the last 24h.
+- Slot is now: shareNow. Slot is later: customScheduled at that slot, but only if fewer than 2 YouTube posts are already scheduled. Otherwise skip YouTube for this clip.
+- Record scheduled ones in state/posted.json "ytScheduled" {file: {post, dueAt}}.
+Never delete a clip's mp4 while a scheduled Buffer post still needs it. Check get_post for each ytScheduled entry and delete the file only once its status is "sent". If a YouTube post errors, reschedule it into the next free slot.
