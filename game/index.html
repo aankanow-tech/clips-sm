@@ -199,6 +199,7 @@ flush();
 // ---------- cars ----------
 // open-wheel racer, nose towards +z, with the driver sitting in an open cockpit
 G.nose=new T.CylinderGeometry(.36,.707,1,4).rotateY(Math.PI/4).rotateX(Math.PI/2).translate(0,.5,0);
+const CAR=.68; // overall car size
 const makeCar=(c,c2,skin,hair,style)=>{const g=new T.Group(),D=INK;
   part(g,'box',0,.45,-.6,4.3,.35,6.6,D,.15);                                   // floor
   part(g,'box',0,.75,-1,2.5,1.5,5,c,.28); part(g,'nose',0,.75,3.55,2.5,1.5,4.2,c,.28); part(g,'box',0,.8,5.6,.9,.6,.8,c2,.2);
@@ -221,12 +222,12 @@ const makeCar=(c,c2,skin,hair,style)=>{const g=new T.Group(),D=INK;
   else{part(h,'box',0,1.35,-.1,1.95,.65,1.8,hair,.2);part(h,'box',0,.5,-.8,1.95,1,.35,hair,.16)}
   const sw=g.wheel=new T.Group();sw.position.set(0,2.75,1);g.add(sw);part(sw,'box',0,-.3,0,1.3,.6,.18,D,0);
   for(const s of[-1,1]){part(sw,'ball',s*.7,0,0,.6,.6,.6,'#ffffff',.14);const m=part(d,'box',s*.86,.75,.65,.42,.42,1.4,c2,.14);m.rotation.y=-s*.1}
-  S.add(g);return g};
+  g.scale.setScalar(CAR);S.add(g);return g};
 const rivals=[['#3f6df5','#ffffff','#a86a42','#241a2e','mohawk'],['#ffd02e','#322c45','#ffcf9e','#ff6a2b','long'],['#25c3a0','#ffffff','#e3a873','#5b3420','bun'],['#8a5cf5','#ffd02e','#7a4a2e','#25c3a0','cap'],['#ff8a3d','#3f6df5','#ffcf9e','#f7e08a','']];
 const place=(g,i,off)=>{const p=at(i,off,.35);i=(i+N)%N;g.position.copy(p);g.rotation.y=Math.atan2(Tan[i].x,Tan[i].z)};
 // on the grid while looking around, pulled over to the roadside while driving
-const parked=rivals.map(c=>{const g=makeCar(...c),s={x:0,z:0,r:2.9};solids.push(s);return{g,s}});
-const line=roadside=>parked.forEach(({g,s},k)=>{const n=k+1;place(g,-4-(n>>1)*7,(n&1?1:-1)*(roadside?15.5:4));if(roadside)g.position.y=.05;s.x=g.position.x;s.z=g.position.z});line(false);
+const parked=rivals.map(c=>{const g=makeCar(...c),s={x:0,z:0,r:2.9*CAR};solids.push(s);return{g,s}});
+const line=roadside=>parked.forEach(({g,s},k)=>{const n=k+1;place(g,-4-(n>>1)*5,(n&1?1:-1)*(roadside?15.5:4));if(roadside)g.position.y=.05;s.x=g.position.x;s.z=g.position.z});line(false);
 const car=makeCar('#ff4b3e','#ffffff','#ffcf9e','#5b3420',''); place(car,-4,-4);
 const st={h:car.rotation.y,v:0,y:.35,vy:0,steer:0,spin:0,boost:0}; const key={};
 const putBack=()=>{const n=nearest(car.position.x,car.position.z,st.y);place(car,n.i,0);st.h=car.rotation.y;st.v=st.vy=0;st.y=car.position.y};
@@ -244,18 +245,18 @@ const drive=dt=>{
       const al=(P[(n.i+2)%N].y-P[(n.i+N-2)%N].y)/(4*step);slope=Math.atan(al)*(Math.sin(st.h)*Tan[n.i].x+Math.cos(st.h)*Tan[n.i].z);
       if(Math.abs(lat)<6&&boosts.some(k=>n.i>=k&&n.i<k+8))st.boost=1.1}
     else if(Math.abs(st.v)>34)st.v-=st.v*1.1*dt}
-  if(st.y<9)for(const s of solids){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz),m=s.r+2.4;if(d<m&&d>.01){x=s.x+dx/d*m;z=s.z+dz/d*m;const into=-(dx*Math.sin(st.h)+dz*Math.cos(st.h))/d*Math.sign(st.v);if(into>0)st.v*=1-Math.min(.9,into*into*9*dt)}}
+  if(st.y<9)for(const s of solids){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz),m=s.r+2.6*CAR;if(d<m&&d>.01){x=s.x+dx/d*m;z=s.z+dz/d*m;const into=-(dx*Math.sin(st.h)+dz*Math.cos(st.h))/d*Math.sign(st.v);if(into>0)st.v*=1-Math.min(.9,into*into*9*dt)}}
   const r=Math.hypot(x,z),mx=edge(Math.atan2(z,x),238);if(r>mx){x*=mx/r;z*=mx/r;st.v*=1-2*dt}
   st.vy-=60*dt;st.y+=st.vy*dt;if(st.y<=floor||st.y-floor<.5&&st.vy<=0){st.y+=(floor-st.y)*Math.min(1,20*dt);if(st.y<floor)st.y=floor;st.vy=0}
   car.position.set(x,st.y,z);car.rotation.set(0,0,0);car.rotation.order='YXZ';car.rotation.y=st.h;car.rotation.x=-slope;car.rotation.z=st.steer*Math.min(1,Math.abs(st.v)/50)*.09;
-  st.spin+=st.v*dt/1.15;car.w.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x=st.spin;w.rotation.y=i%2?0:st.steer*.4});car.wheel.rotation.z=-st.steer*.7;car.driver.head.rotation.y=st.steer*.35;car.driver.rotation.z=st.steer*Math.min(1,Math.abs(st.v)/50)*.08;
+  st.spin+=st.v*dt/(1.25*CAR);car.w.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x=st.spin;w.rotation.y=i%2?0:st.steer*.4});car.wheel.rotation.z=-st.steer*.7;car.driver.head.rotation.y=st.steer*.35;car.driver.rotation.z=st.steer*Math.min(1,Math.abs(st.v)/50)*.08;
 };
 
 // ---------- camera: look around ----------
 const orb={a:.5,e:.62,d:470,t:V(0,0,-5)}, want={a:.5,e:.62,d:470,t:V(0,0,-5)}; let mode='look',idle=0;
 const fit=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?64:50;cam.updateProjectionMatrix()}; addEventListener('resize',fit);fit();
 const homeD=()=>innerWidth<innerHeight?640:450; orb.d=want.d=homeD();
-const places=[['Start line',-16,20,155,1.42,.2,46],['Fight ring',RING.x,14,RING.z,.5,.55,85],['Volcano',VO.x,62,VO.z,.5,.4,190],['Tunnel',P[t0].x+44,24,P[t0].z,1.9,.4,130],['Sky bridge',P[ci].x,22,P[ci].z,-.9,.33,130],['Beach',222,12,12,1.2,.4,130],['Garage',108,24,178,2.7,.4,110],['Town',85,32,80,.7,.5,130]];
+const places=[['Start line',-16,20,155,1.42,.2,40],['Fight ring',RING.x,14,RING.z,.5,.55,85],['Volcano',VO.x,62,VO.z,.5,.4,190],['Tunnel',P[t0].x+44,24,P[t0].z,1.9,.4,130],['Sky bridge',P[ci].x,22,P[ci].z,-.9,.33,130],['Beach',222,12,12,1.2,.4,130],['Garage',108,24,178,2.7,.4,110],['Town',85,32,80,.7,.5,130]];
 const tags=places.map(p=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>{want.t.set(p[1],p[2]*.35,p[3]);want.a=p[4]+Math.round((orb.a-p[4])/6.2832)*6.2832;want.e=p[5];want.d=p[6]*(innerWidth<innerHeight?1.3:1);idle=-12;$('go').textContent='Drive the track';whole(true)};$('tags').append(b);return{b,p:V(p[1],p[2],p[3])}});
 const wb=document.createElement('button');wb.textContent='Whole map';wb.hidden=true;$('bar').append(wb);const whole=s=>wb.hidden=!s;
 wb.onclick=()=>{want.t.set(0,0,-5);want.e=.62;want.d=homeD();idle=0;whole(false)};
@@ -287,7 +288,7 @@ const frame=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(!still)time
   smoke.forEach((m,i)=>{const t=(time*.09+i/7)%1;m.position.set(VO.x+t*26+Math.sin(i*2)*3,56+t*48,VO.z-t*10);m.scale.setScalar((5+t*20)*Math.min(1,(1-t)*5))});
   boats.forEach((b,i)=>{b.position.y=-4.4+Math.sin(time+i)*.5;b.rotation.z=Math.sin(time*.8+i)*.05});clouds.forEach(c=>{c.position.x+=still?0:dt*2.5;if(c.position.x>700)c.position.x=-700});
   wave.forEach((w,i)=>{const k=1+Math.sin(time*.8-i*.9)*.006;w.scale.set(k,1,k)});
-  if(mode==='drive'){drive(dt);const f=tmp.set(Math.sin(st.h),0,Math.cos(st.h)),k=1+Math.max(0,st.v)/260,c=car.position,goal=V(c.x-f.x*19*k,c.y+9.2,c.z-f.z*19*k);
+  if(mode==='drive'){drive(dt);const f=tmp.set(Math.sin(st.h),0,Math.cos(st.h)),k=1+Math.max(0,st.v)/260,c=car.position,goal=V(c.x-f.x*16.5*k,c.y+8,c.z-f.z*16.5*k);
     if(!chase)chase=goal.clone();chase.lerp(goal,1-Math.exp(-7*dt));cam.position.copy(chase);cam.lookAt(c.x+f.x*9,c.y+3.2,c.z+f.z*9);sunAt(V(c.x+f.x*50,0,c.z+f.z*50),130);drawMap();$('speed').textContent=Math.round(Math.abs(st.v)*2.4)+' km/h'}
   else{idle+=dt;if(idle>0&&!still)want.a+=dt*.05;const k=1-Math.exp(-5*dt);orb.a+=(want.a-orb.a)*k;orb.e+=(want.e-orb.e)*k;orb.d+=(want.d-orb.d)*k;orb.t.lerp(want.t,k);
     cam.position.set(orb.t.x+Math.sin(orb.a)*Math.cos(orb.e)*orb.d,Math.max(3,orb.t.y+Math.sin(orb.e)*orb.d),orb.t.z+Math.cos(orb.a)*Math.cos(orb.e)*orb.d);cam.lookAt(orb.t);const near=orb.d<220;sunAt(near?orb.t:tmp.set(0,0,0),near?170:290);updateTags()}
