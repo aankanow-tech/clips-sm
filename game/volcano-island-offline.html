@@ -358,24 +358,29 @@ const ME=['#a5121b','#d8d9d8','#d9a883','#3a281d',''], car0=makeCar(...ME), me=m
 const st={h:car.rotation.y,v:0,y:.35,vy:0,steer:0,spin:0,boost:0}; const keys={};
 const putBack=()=>{const n=race?{i:race.last}:nearest(car.position.x,car.position.z,st.y);place(car,n.i,0);st.h=car.rotation.y;st.v=st.vy=0;st.y=car.position.y};
 let foot=null,race=null; const frozen=()=>race&&(race.t<0||race.done); const none={};
+// exact road height and steepness at a point, blended between the track's sample points
+const roadAt=(i,x,z)=>{const t=((x-P[i].x)*Tan[i].x+(z-P[i].z)*Tan[i].z)/step,k=Math.max(-1,Math.min(1,t)),d=k<0?-1:1,j=(i+d+N)%N,f=Math.abs(k),g=q=>(P[(q+1)%N].y-P[(q+N-1)%N].y)/(2*step);return{y:P[i].y+(P[j].y-P[i].y)*f,s:g(i)+(g(j)-g(i))*f}};
 const drive=dt=>{const key=foot||st.out>0||frozen()?none:keys;if(st.out>0){st.out-=dt;st.v*=Math.exp(-1.6*dt)}
   st.boost=Math.max(0,st.boost-dt); const max=st.boost?88:62, g=key.up?1:0,b=key.down?1:0;
   st.v+=(g*36-b*(st.v>0?70:26))*dt; if(!g&&!b)st.v-=st.v*(foot?(foot.hop?.into?.15:1.8):.7)*dt; if(st.boost&&st.v<max)st.v+=40*dt; if(st.v>max)st.v+=(max-st.v)*Math.min(1,3*dt); st.v=Math.max(-18,st.v);
   st.steer+=((key.left?1:0)-(key.right?1:0)-st.steer)*Math.min(1,8*dt);
   st.h+=st.steer*Math.sign(st.v)*Math.min(1,Math.abs(st.v)/18)*(1.75-.55*Math.min(1,Math.abs(st.v)/70))*dt;
-  let x=car.position.x+Math.sin(st.h)*st.v*dt,z=car.position.z+Math.cos(st.h)*st.v*dt, floor=.05, slope=0;
+  let x=car.position.x+Math.sin(st.h)*st.v*dt,z=car.position.z+Math.cos(st.h)*st.v*dt, floor=0, lift=.05, slope=0;
   const n=nearest(x,z,st.y),q=P[n.i];
   if(n.i>=0){const lat=(x-q.x)*side[n.i].x+(z-q.z)*side[n.i].z, on=n.d<HW+2.4;
     if(on&&q.y>st.y+2.2){const s=Math.sign(lat)||1;if(q.y-2.6<st.y+5){x+=side[n.i].x*(s*(HW+2.5)-lat);z+=side[n.i].z*(s*(HW+2.5)-lat);st.v*=1-2*dt}}
-    else if(on&&(q.y<=0||st.y>q.y-2.2)){floor=q.y+.35;
+    else if(on&&(q.y<=0||st.y>q.y-2.2)){const rd=roadAt(n.i,x,z);floor=rd.y;lift=.35;
       if(q.y>1.2&&Math.abs(lat)>HW-1.6){const m=Math.sign(lat)*(HW-1.6)-lat;x+=side[n.i].x*m;z+=side[n.i].z*m;st.v*=1-1.2*dt}
-      const al=(P[(n.i+2)%N].y-P[(n.i+N-2)%N].y)/(4*step);slope=Math.atan(al)*(Math.sin(st.h)*Tan[n.i].x+Math.cos(st.h)*Tan[n.i].z);
+      slope=Math.atan(rd.s)*(Math.sin(st.h)*Tan[n.i].x+Math.cos(st.h)*Tan[n.i].z);
       if(Math.abs(lat)<6&&boosts.some(k=>n.i>=k&&n.i<k+8))st.boost=1.1}
     else if(Math.abs(st.v)>34)st.v-=st.v*1.1*dt}
-  if(st.y<9)for(const s of solids){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz),m=s.r+2.6*CAR;if(d<m&&d>.01){x=s.x+dx/d*m;z=s.z+dz/d*m;const into=-(dx*Math.sin(st.h)+dz*Math.cos(st.h))/d*Math.sign(st.v);if(into>0)st.v*=1-Math.min(.9,into*into*9*dt)}}
+  if(st.y<9)for(const s of solids){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz),m=s.r+2.6*CAR;if(d<m&&d>.01){x=s.x+dx/d*m;z=s.z+dz/d*m;const into=-(dx*Math.sin(st.h)+dz*Math.cos(st.h))/d*Math.sign(st.v);if(into>0){st.v*=1-Math.min(.9,into*into*7*dt);if(st.v>0){const nx=dx/d,nz=dz/d,to=Math.atan2(Math.sin(st.h)+nx*into*1.15,Math.cos(st.h)+nz*into*1.15);st.h+=Math.atan2(Math.sin(to-st.h),Math.cos(to-st.h))*Math.min(1,5*dt)}}}}
   const r=Math.hypot(x,z),mx=edge(Math.atan2(z,x),238);if(r>mx){x*=mx/r;z*=mx/r;st.v*=1-2*dt}
-  st.vy-=60*dt;st.y+=st.vy*dt;if(st.y<=floor||st.y-floor<.5&&st.vy<=0){st.y+=(floor-st.y)*Math.min(1,20*dt);if(st.y<floor)st.y=floor;st.vy=0}
-  car.position.set(x,st.y,z);car.rotation.set(0,0,0);car.rotation.order='YXZ';car.rotation.y=st.h+(st.out>0?(1.3-st.out)*9.67:0);car.rotation.x=-slope;car.rotation.z=st.steer*Math.min(1,Math.abs(st.v)/50)*.09;
+  // stay planted on the road over crests and dips; only a real drop lets the car fall
+  st.lift=(st.lift??.35)+(lift-(st.lift??.35))*Math.min(1,14*dt);floor+=st.lift;st.pitch=(st.pitch||0)+(slope-(st.pitch||0))*Math.min(1,14*dt);
+  if(st.vy===0&&st.y-floor<1.6&&floor-st.y<1.6)st.y=floor;else{st.vy-=60*dt;st.y+=st.vy*dt;if(st.y<=floor){st.y=floor;st.vy=0}}
+  st.jam=race&&race.t>3&&key.up&&!(st.out>0)&&Math.abs(st.v)<9?(st.jam||0)+dt:0;if(st.jam>2){st.jam=0;putBack();say('Back on track');return}
+  car.position.set(x,st.y,z);car.rotation.set(0,0,0);car.rotation.order='YXZ';car.rotation.y=st.h+(st.out>0?(1.3-st.out)*9.67:0);car.rotation.x=-st.pitch;car.rotation.z=st.steer*Math.min(1,Math.abs(st.v)/50)*.09;
   st.spin+=st.v*dt/(1.25*CAR);car.w.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x=st.spin;w.rotation.y=i%2?0:st.steer*.4});car.wheel.rotation.z=-st.steer*.7;car.driver.head.rotation.y=st.steer*.35;car.driver.rotation.z=st.steer*Math.min(1,Math.abs(st.v)/50)*.08;
 };
 
@@ -422,7 +427,7 @@ const rivalStep=(q,dt)=>{q.think-=dt;q.boost=Math.max(0,q.boost-dt);q.shield=Mat
   if(q.out>0){q.out-=dt;q.v*=Math.exp(-1.6*dt)}else q.v+=(want-q.v)*Math.min(1,(q.v<30?.75:1.5)*dt);
   if(!q.ped)to=Math.max(-7,Math.min(7,to));const dl=Math.max(-11,Math.min(11,(to-q.lat)*1.8))*Math.min(1,q.v/25)*(q.out>0?0:1);q.lat+=dl*dt;q.s+=q.v*dt/step/(1-Math.max(-.2,Math.min(.2,q.lat*turn(q.s)*-.12)));
   const p=atf(q.s,q.lat,.35),i=((q.s|0)%N+N)%N,t=Tan[i];q.g.position.copy(p);q.yaw=Math.atan2(t.x,t.z)-Math.atan2(dl,Math.max(20,q.v));
-  const g=q.g;g.rotation.order='YXZ';g.rotation.y=q.yaw+(q.out>0?(1.3-q.out)*9.67:0);g.rotation.x=-Math.atan((P[(i+2)%N].y-P[(i+N-2)%N].y)/(4*step));q.roll=(q.roll||0)+q.v*dt/(1.25*CAR);g.w.forEach((w,k)=>{w.rotation.order='YXZ';w.rotation.x=q.roll;w.rotation.y=k%2?0:bend*.8});g.driver.head.rotation.y=bend*.7;
+  const g=q.g;g.rotation.order='YXZ';g.rotation.y=q.yaw+(q.out>0?(1.3-q.out)*9.67:0);g.rotation.x=-Math.atan(roadAt(i,p.x,p.z).s);q.roll=(q.roll||0)+q.v*dt/(1.25*CAR);g.w.forEach((w,k)=>{w.rotation.order='YXZ';w.rotation.x=q.roll;w.rotation.y=k%2?0:bend*.8});g.driver.head.rotation.y=bend*.7;
   if(q.item&&!q.ped&&!race.done&&(q.wait-=dt)<0){const ahead=racers().some(o=>{const d=o.s-q.s;return d>6&&d<70}),behind=racers().some(o=>{const d=q.s-o.s;return d>4&&d<50});if(q.item==='turbo'&&Math.abs(bend)<.12||q.item==='shield'||q.item==='banana'&&behind||q.item==='glove'&&ahead||q.wait<-9){use(q,q.item);q.item=null}}
   if(!q.end&&q.s>=N*LAPS)q.end=race.t};
 const tick=dt=>{
@@ -454,7 +459,7 @@ const seat=()=>V(0,1.9,-.55).multiplyScalar(CAR).applyEuler(car.rotation).add(ca
 const beside=()=>{const f=V(Math.cos(st.h),0,-Math.sin(st.h)).multiplyScalar(3.5);const l=car.position.clone().add(f),q=car.position.clone().sub(f),bad=p=>solids.some(s=>!s.hill&&Math.hypot(s.x-p.x,s.z-p.z)<s.r+.8);return bad(l)&&!bad(q)?q:l};
 const near=()=>foot&&Math.hypot(foot.x-car.position.x,foot.z-car.position.z)<6.5&&Math.abs(foot.y-car.position.y)<4;
 const own=(g,d)=>{g.add(d);g.driver=d;d.visible=true;d.rotation.set(0,0,0)}, fwd=h=>V(Math.sin(h),0,Math.cos(h));
-const tidy=()=>{riv.forEach(q=>{q.ped=null;q.man.visible=false;q.hp=4;q.near=0;q.g.driver.visible=true});if(foot?.on)foot.on=null;act=null;foe=null};
+const tidy=()=>{riv.forEach(q=>{q.ped=null;q.man.visible=false;q.hp=4;q.near=0;q.g.driver.visible=true});if(foot?.on)foot.on=null;act=null;foe=null;foeT=0;$('fight').hidden=true};
 let hp=5,hurtT=0,act=null,nAct=0,foe=null,foeT=0,lastJump=0;
 const fight=q=>{foe=q;foeT=3.5}, foeHp=q=>q.ped?q.ped.hp/5:q.hp/4;
 // swap cars with a rival: each driver keeps their own body, the cars keep their place in the race
@@ -504,7 +509,7 @@ const lie=(h,air,t)=>{h.rotation.x=air?-1.5-t*3:-1.5;if(!air)h.position.y+=.22};
 const cling=dt=>{const w=foot,q=w.on,h=race?q.yaw:q.g.rotation.y;const p=perch(q.g,h,w.sd);w.x=p.x;w.y=p.y;w.z=p.z;w.h=h;if(!w.drag)w.yaw+=Math.sin(h-w.yaw)*4*dt;fight(q);
   stand(me);pose(me,0,0,0);crouch(me,w.sd);strike(me,act);me.position.copy(p);me.rotation.set(0,h-w.sd*.25,0);
   if((w.back=(w.back??1.6)-dt)<0){w.back=rr(1.3,2);q.jolt=-1;hurt(1,q)}if(foot===w&&w.on&&keys.jump){thrown(9,0);hud()}};
-const groundY=(x,z,y)=>{let f=floorAt(x,z,y);const n=nearest(x,z,y);if(n.i>=0&&n.d<HW+2.4&&P[n.i].y<=y+2.2)f=Math.max(f,P[n.i].y+.3);return f};
+const groundY=(x,z,y)=>{let f=floorAt(x,z,y);const n=nearest(x,z,y);if(n.i>=0&&n.d<HW+2.4&&P[n.i].y<=y+2.2)f=Math.max(f,roadAt(n.i,x,z).y+.3);return f};
 const pedStep=(q,dt)=>{const p=q.ped,m=q.man;p.cool-=dt;p.t+=dt;p.stun=Math.max(0,(p.stun||0)-dt);if(p.act){p.act.t+=dt;if(p.act.t>p.act.dur)p.act=null}
   const swing=ok=>{if(p.act&&!p.act.hit&&p.act.t>p.act.dur*.5){p.act.hit=1;if(ok())hurt(p.act.k==='kick'?2:1,q)}};
   if(p.on){if(foot||!race){q.ped=null;takeMine(q);return}const o=perch(car,st.h,p.sd);p.x=o.x;p.y=o.y;p.z=o.z;fight(q);stand(m);pose(m,0,0,0);crouch(m,p.sd);if(p.cool<0&&!p.act&&!p.stun){p.act={k:'punch',t:0,n:nAct++,dur:.6,hit:0};p.cool=rr(1.3,1.9)}strike(m,p.act);m.position.copy(o);m.rotation.set(p.stun*.6,st.h-p.sd*.25,0);swing(()=>1);return}
@@ -544,7 +549,7 @@ const walk=dt=>{const w=foot;if(w.on){cling(dt);return}const lock=(w.down=Math.m
     let floor=floorAt(x,z,w.y);const n=nearest(x,z,w.y),q=P[n.i];
     if(n.i>=0&&n.d<HW+2.4){const s=side[n.i],lat=(x-q.x)*s.x+(z-q.z)*s.z;
       if(q.y>w.y+2.2){if(q.y-2.6<w.y+3.6){const m=(Math.sign(lat)||1)*(HW+2.5)-lat;x+=s.x*m;z+=s.z*m}}
-      else{floor=Math.max(floor,q.y+.3);if(q.y>1.2&&Math.abs(lat)>HW+.8){const m=Math.sign(lat)*(HW+.8)-lat;x+=s.x*m;z+=s.z*m}}}
+      else{floor=Math.max(floor,roadAt(n.i,x,z).y+.3);if(q.y>1.2&&Math.abs(lat)>HW+.8){const m=Math.sign(lat)*(HW+.8)-lat;x+=s.x*m;z+=s.z*m}}}
     const push=(sx,sz,r)=>{const dx=x-sx,dz=z-sz,d=Math.hypot(dx,dz);if(d<r&&d>.001){x=sx+dx/d*r;z=sz+dz/d*r}};
     if(w.y<9)for(const s of solids){if(s.hill||s.car)continue;
       if(s.bx){const dx=x-s.x,dz=z-s.z,ox=s.bx+.8-Math.abs(dx),oz=s.bz+.8-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)x+=Math.sign(dx)*ox;else z+=Math.sign(dz)*oz}}
